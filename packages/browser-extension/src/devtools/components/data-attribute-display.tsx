@@ -231,7 +231,7 @@ export function DataAttributeDisplay(props: DataDisplayProps) {
               <input
                 data-testid={`input-${props.attributeData.attributeName}`}
                 type={props.attributeData.inputType}
-                class="flex text-gray-700 leading-tight focus:outline-hidden focus:ring-3 w-2/3 shadow appearance-none border rounded-sm py-1 px-1"
+                class="flex text-gray-700 dark:text-gray-100 leading-tight focus:outline-hidden focus:ring-3 w-2/3 shadow appearance-none border rounded-sm py-1 px-1"
                 // does having booleans cause issues?
                 value={attrDirtyValue() as any}
                 onInput={(e) => setDirtyEditAttributeValue(e.target.value)}
