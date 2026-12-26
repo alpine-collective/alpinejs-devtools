@@ -1,6 +1,6 @@
-import { CONTENT_TO_BACKGROUND_MESSAGES } from '../lib/constants';
+import { ALPINE_DETECTED_EVENT } from '../lib/constants';
 
-function detect(win: Window) {
+function detect() {
   const detector = {
     delay: 300,
     retry: 4,
@@ -10,15 +10,9 @@ function detect(win: Window) {
     setTimeout(() => {
       const alpineGlobalDetected = !!window.Alpine;
       const alpineElementDetected = !!document.querySelector('[x-data],[data-x-data]');
-      const alpineDetected = alpineGlobalDetected || alpineElementDetected;
-      win.postMessage(
-        {
-          alpineDetected,
-          type: CONTENT_TO_BACKGROUND_MESSAGES.ALPINE_DETECTED,
-        },
-        '*',
-      );
-      if (!alpineDetected && detector.retry > 0) {
+      if (alpineGlobalDetected || alpineElementDetected) {
+        document.dispatchEvent(new CustomEvent(ALPINE_DETECTED_EVENT));
+      } else if (detector.retry > 0) {
         detector.retry -= 1;
         doDetect();
       }
@@ -27,5 +21,5 @@ function detect(win: Window) {
 }
 
 if (document instanceof HTMLDocument) {
-  detect(window);
+  detect();
 }

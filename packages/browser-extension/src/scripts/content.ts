@@ -1,5 +1,10 @@
 import { CONTENT, ALPINE_DEVTOOLS_PROXY_SOURCE } from '../devtools/ports';
-import { BACKGROUND_TO_CONTENT_MESSAGES, PANEL_TO_BACKEND_MESSAGES } from '../lib/constants';
+import {
+  ALPINE_DETECTED_EVENT,
+  BACKGROUND_TO_CONTENT_MESSAGES,
+  CONTENT_TO_BACKGROUND_MESSAGES,
+  PANEL_TO_BACKEND_MESSAGES,
+} from '../lib/constants';
 
 function loadScriptInRealWorld(path: string) {
   return new Promise(async (resolve, reject) => {
@@ -39,21 +44,24 @@ port.onDisconnect.addListener((e) => {
     console.log('[alpine-devtools] onDisconnect', e);
   }
   disconnected = true;
-  window.removeEventListener('message', forwardWindowMessageListener);
+  document.removeEventListener(ALPINE_DETECTED_EVENT, handleAlpineDetected);
 });
 
-function forwardWindowMessageListener(e: any) {
+function handleAlpineDetected() {
   if (!disconnected) {
     if (import.meta.env.DEV) {
-      console.log('[alpine-devtools] detector/backend -> content message', e?.data);
+      console.log('[alpine-devtools] detector -> content: Alpine.js detected');
     }
-    port.postMessage(e.data);
+    port.postMessage({
+      type: CONTENT_TO_BACKGROUND_MESSAGES.ALPINE_DETECTED,
+      alpineDetected: true,
+    });
   } else {
-    console.warn('[alpine-devtools] CONTENT port disconnected, skipping message send', e);
+    console.warn('[alpine-devtools] CONTENT port disconnected, skipping message send');
   }
 }
-// window is shared with detector.ts/backend.js
-window.addEventListener('message', forwardWindowMessageListener);
+// document is shared with detector.ts
+document.addEventListener(ALPINE_DETECTED_EVENT, handleAlpineDetected);
 
 let rightClickTarget: Element | null = null;
 document.addEventListener('contextmenu', (e) => {

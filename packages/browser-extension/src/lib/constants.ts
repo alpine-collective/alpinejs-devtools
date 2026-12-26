@@ -35,6 +35,9 @@ export const PANEL_TO_BACKEND_MESSAGES = {
   INSPECT_RIGHT_CLICKED_ELEMENT: 'inspect-right-clicked-element',
 } as const;
 
+// DOM event, not a `window` message: a page's own `message` listeners must not receive it.
+export const ALPINE_DETECTED_EVENT = 'alpine-devtools:alpine-detected';
+
 export const CONTENT_TO_BACKGROUND_MESSAGES = {
   ALPINE_DETECTED: 'ALPINE_DETECTED',
 } as const;
